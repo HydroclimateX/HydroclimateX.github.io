@@ -31,6 +31,7 @@ import os
 import re
 import sys
 import time
+import unicodedata
 import urllib.error
 import urllib.request
 
@@ -114,6 +115,8 @@ def _get(url: str, retries: int, timeout: int) -> str:
                     raise RuntimeError(f"HTTP {resp.status}")
                 return resp.read().decode("utf-8", "replace")
         except (urllib.error.URLError, OSError, RuntimeError) as exc:
+            if isinstance(exc, urllib.error.HTTPError) and exc.code in (403, 429):
+                raise RuntimeError(f"Scholar denied or rate-limited the request (HTTP {exc.code})") from exc
             last_err = exc
             if attempt < retries:
                 time.sleep(attempt)  # 1s, 2s, 3s ...
@@ -219,6 +222,56 @@ def fetch_profile(user: str, retries: int, timeout: int) -> tuple[dict, list[dic
     return stats, pubs
 
 
+
+def _title_key(title: str) -> str:
+    # Ignore punctuation, spaces, case and Unicode presentation variants.
+    return "".join(c for c in unicodedata.normalize("NFKC", title).casefold() if c.isalnum())
+
+
+# Scholar contains two historical duplicates already consolidated on the site.
+_TITLE_ALIASES = {
+    _title_key("Flood modelling framework for Kuching City, Malaysia"):
+        _title_key("Flood Modelling Framework for Kuching City, Malaysia: Overcoming the Lack of Data"),
+    _title_key("ASEAN Food Security Under Climate Change Scenarios: A 2° C-4° C Warming Assessment"):
+        _title_key("ASEAN Food Security under the 2°C-4°C Global Warming Climate Change Scenarios"),
+}
+
+
+def _canonical_key(title: str) -> str:
+    key = _title_key(title)
+    return _TITLE_ALIASES.get(key, key)
+
+
+def merge_publications(existing: list[dict], fetched: list[dict]) -> list[dict]:
+    """Append complete new Scholar rows; never overwrite curated bibliographic fields."""
+    if not fetched:
+        raise RuntimeError("No publication rows returned; retaining the last snapshot")
+    current_year = datetime.date.today().year
+    valid = [
+        p for p in fetched
+        if isinstance(p.get("year"), int) and 1900 <= p["year"] <= current_year + 1
+        and p.get("title") and p.get("authors") and p.get("venue")
+        and "< bound method" not in p["venue"]
+    ]
+    existing_keys = {_canonical_key(p["title"]) for p in existing}
+    fetched_keys = {_canonical_key(p["title"]) for p in valid}
+    if not valid or (existing_keys and len(existing_keys & fetched_keys) < len(existing_keys) * 0.5):
+        raise RuntimeError("Scholar response is incomplete or does not match the existing profile")
+    # Preserve all existing authoritative fields, including title, venue, DOI and type.
+    merged = { _canonical_key(p["title"]): dict(p) for p in existing }
+    for row in valid:
+        key = _canonical_key(row["title"])
+        if key in merged:
+            if isinstance(row.get("citations"), int):
+                merged[key]["citations"] = row["citations"]
+        else:
+            merged[key] = {**row, "source": "Google Scholar"}
+    return sorted(
+        merged.values(),
+        key=lambda p: (-(p.get("year") or 0), p.get("type") != "article", -(p.get("citations") or 0)),
+    )
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description="Fetch Google Scholar profile to JSON.")
     parser.add_argument("--user", default=DEFAULT_USER, help="Google Scholar user id")
@@ -231,11 +284,16 @@ def main() -> int:
 
     try:
         stats, pubs = fetch_profile(args.user, args.retries, args.timeout)
+        existing = []
+        if os.path.exists(args.pubs_out):
+            with open(args.pubs_out, encoding="utf-8") as fh:
+                existing = json.load(fh)
+            if not isinstance(existing, list):
+                raise RuntimeError("Existing publications file is invalid")
+        pubs = merge_publications(existing, pubs)
     except Exception as exc:  # noqa: BLE001 — report and bail; keep last verified data
         print(f"ERROR: {exc}", file=sys.stderr)
         return 1
-
-    pubs.sort(key=lambda p: (-(p["year"] or 0), -(p["citations"] or 0)))
 
     stats_json = {
         "user": args.user,
