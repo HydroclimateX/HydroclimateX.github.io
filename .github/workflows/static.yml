@@ -4,9 +4,15 @@ on:
   push:
     branches: [main]
   schedule:
-    # Weekly Google Scholar refresh on Monday (GitHub Pages stays static between refreshes).
-    - cron: '0 3 * * 1'
+    # Monthly publication refresh: 09:00 Beijing time on the first day.
+    - cron: '0 1 1 * *'
   workflow_dispatch:
+    inputs:
+      refresh_scholar:
+        description: 'Refresh Google Scholar data before deployment (optional)'
+        type: boolean
+        required: false
+        default: false
 
 permissions:
   contents: write   # to commit refreshed Scholar data back to main
@@ -30,7 +36,7 @@ jobs:
       # --- Refresh Scholar data (schedule / manual only) --------------------
       - name: Refresh public Google Scholar profile and publications
         id: scholar_refresh
-        if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+        if: github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.refresh_scholar == true)
         continue-on-error: true
         run: python3 scripts/sync_scholar.py --write --retries 3
 
@@ -40,7 +46,7 @@ jobs:
           echo "::warning::Google Scholar declined the scheduled refresh. The site will keep the last verified data and still deploy."
 
       - name: Commit refreshed Scholar data
-        if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+        if: steps.scholar_refresh.outcome == 'success'
         run: |
           if git diff --quiet -- data/scholar-stats.json data/scholar-publications.json; then
             echo "No Scholar changes to commit."
