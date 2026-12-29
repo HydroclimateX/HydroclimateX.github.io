@@ -41,11 +41,10 @@
     if (metricsEl && Number.isFinite(s.citations) && Number.isFinite(s.hIndex)) {
       metricsEl.textContent = `${s.citations} citations · h-index ${s.hIndex} · i10-index ${s.i10Index}`;
     }
-    window.__scholarUpdatedAt = s.updatedAt || null;
     if (updatedEl) {
       updatedEl.textContent = s.updatedAt
-        ? `Synced ${fmtDate(s.updatedAt)}`
-        : 'Synced weekly from Google Scholar';
+        ? `Scholar snapshot: ${fmtDate(s.updatedAt)}`
+        : 'Scholar snapshot date unavailable';
     }
   } catch (_) { /* keep the HTML fallback */ }
 })();
@@ -53,24 +52,75 @@
 // ================================================================
 // 4. Publication data
 // ================================================================
-// Curated fallback list, used when data/scholar-publications.json is
-// unavailable (offline or before the first sync).
+// Verified fallback subset, used if the publication JSON is unavailable.
 const FALLBACK_PUBLICATIONS = [
-  { year: 2025, title: 'Spectral transformation of covariates improves seasonal flood forecasting', authors: 'Jiang, Z., Merz, B. & Sharma, A.', venue: 'Geophysical Research Letters', type: 'article', tag: 'extreme' },
-  { year: 2025, title: 'Spectrally transformed CMIP6 decadal projections improve rainfall forecasts', authors: 'Jiang, Z., Choudhury, D. & Sharma, A.', venue: 'Journal of Hydrology', type: 'article', tag: 'drought' },
-  { year: 2025, title: 'Decadal drought prediction via spectral transformation of sea-surface temperatures', authors: 'Jiang, Z. & Sharma, A.', venue: 'Journal of Hydrology X', type: 'article', tag: 'drought' },
-  { year: 2023, title: 'Derived drought indices and future drought change under climate scenarios', authors: 'Jiang, Z., Johnson, F. & Sharma, A.', venue: "Earth's Future", type: 'article', tag: 'drought' },
-  { year: 2023, title: 'Frequency-domain quantile mapping: a signal processing approach to correct systematic bias', authors: 'Jiang, Z. & Johnson, F.', venue: 'Monthly Weather Review', type: 'article', tag: 'bias' },
-  { year: 2022, title: 'Investigating the linkage between extreme rainstorms and concurrent synoptic features', authors: 'Jiang, Z. et al.', venue: 'Journal of Hydrometeorology', type: 'article', tag: 'extreme' },
-  { year: 2022, title: 'Correcting systematic bias in climate model simulations in the time-frequency domain', authors: 'Jiang, Z. & Johnson, F.', venue: 'Geophysical Research Letters', type: 'article', tag: 'bias' },
-  { year: 2021, title: 'WASP: a wavelet-based tool to modulate variance in predictors for improved prediction', authors: 'Jiang, Z., Sharma, A. & Johnson, F.', venue: 'Environmental Modelling & Software', type: 'article', tag: 'method' },
-  { year: 2020, title: 'Refining predictor spectral representation using wavelet theory for improved natural system modelling', authors: 'Jiang, Z., Sharma, A. & Johnson, F.', venue: 'Water Resources Research', type: 'article', tag: 'method' },
-  { year: 2020, title: 'Using a regional climate model to develop index-based drought insurance for sovereign disaster risk transfer', authors: 'Rashid, M.M., Jiang, Z. et al.', venue: 'Agricultural and Forest Meteorology', type: 'article', tag: 'agri' },
-  { year: 2019, title: 'Future changes in rice yields over the Mekong River Delta due to climate change — alarming or alerting?', authors: 'Jiang, Z. et al.', venue: 'Theoretical and Applied Climatology', type: 'article', tag: 'agri' },
-  { year: 2019, title: 'Assessing the sensitivity of hydro-climatological change detection methods to model uncertainty and bias', authors: 'Jiang, Z. et al.', venue: 'Water Resources Management', type: 'article', tag: 'method' },
-].sort((a, b) => (b.year || 0) - (a.year || 0));
-
+  {
+    "year": 2026,
+    "title": "Systematic Evaluation and Correction of Extreme Water Level in Global Storm Surge Simulation",
+    "authors": "Y Li, Z Jiang, S Wu, J Gao, A Sharma",
+    "venue": "Geophysical Research Letters 53 (6), e2025GL119793",
+    "type": "article",
+    "doi": "10.1029/2025GL119793"
+  },
+  {
+    "year": 2026,
+    "title": "Season-Ahead Flood Quantile Forecasting with Climate-Informed Models for Indian Catchments",
+    "authors": "A Ganapathy, Z Jiang, A Agarwal",
+    "venue": "Journal of Hydrologic Engineering 31 (3), 04026009",
+    "type": "article",
+    "doi": "10.1061/JHYEFF.HEENG-6750"
+  },
+  {
+    "year": 2026,
+    "title": "A physics-informed data-driven framework for 30m soil moisture estimation from multi-source datasets",
+    "authors": "Y Jiang, J Zhang, Z Cai, Y Chen, S Wei, M Liu, Z Jiang, YY Liu, W Ma",
+    "venue": "Journal of Hydrology: Regional Studies 66, 103656",
+    "type": "article",
+    "doi": "10.1016/j.ejrh.2026.103656"
+  },
+  {
+    "year": 2025,
+    "title": "Spectrally transformed CMIP6 decadal projections improve interannual rainfall forecasts",
+    "authors": "Z Jiang, D Choudhury, A Sharma",
+    "venue": "Journal of Hydrology 655, 132870",
+    "type": "article",
+    "doi": "10.1016/j.jhydrol.2025.132870"
+  },
+  {
+    "year": 2025,
+    "title": "Spectrally Transformed Hydroclimatic Covariates Improve Seasonal Flood Forecasting",
+    "authors": "Z Jiang, B Merz, A Sharma",
+    "venue": "Geophysical Research Letters 52 (14), e2025GL115176",
+    "type": "article",
+    "doi": "10.1029/2025GL115176"
+  },
+  {
+    "year": 2025,
+    "title": "Decadal drought prediction via spectral transformation of projected Sea Surface Temperatures",
+    "authors": "Z Jiang, A Sharma",
+    "venue": "Journal of Hydrology X 27, 100203",
+    "type": "article",
+    "doi": "10.1016/j.hydroa.2025.100203"
+  },
+  {
+    "year": 2023,
+    "title": "Do Derived Drought Indices Better Characterize Future Drought Change?",
+    "authors": "Z Jiang, F Johnson, A Sharma",
+    "venue": "Earth's Future 11 (7)",
+    "type": "article",
+    "doi": "10.1029/2022EF003350"
+  },
+  {
+    "year": 2023,
+    "title": "A New Method for Postprocessing Numerical Weather Predictions Using Quantile Mapping in the Frequency Domain",
+    "authors": "Z Jiang, F Johnson",
+    "venue": "Monthly Weather Review 151 (8), 1909-1925",
+    "type": "article",
+    "doi": "10.1175/MWR-D-22-0217.1"
+  }
+].map(p => ({ ...p, tag: tagPublication(p) }));
 let PUBLICATIONS = FALLBACK_PUBLICATIONS;
+let publicationDataLoaded = false;
 
 // Group papers into research directions using title/venue keywords.
 function tagPublication(p) {
@@ -103,12 +153,8 @@ function fmtDate(iso) {
   const updatedEl = document.getElementById('publication-updated');
   if (!list) return;
 
-  function syncLabel() {
-    return window.__scholarUpdatedAt ? `Last synced: ${fmtDate(window.__scholarUpdatedAt)}` : '';
-  }
-
   function render(filter) {
-    const pubs = filter === 'all' ? PUBLICATIONS : PUBLICATIONS.filter(p => p.tag === filter);
+    const pubs = filter === 'all' ? PUBLICATIONS : PUBLICATIONS.filter(p => p.tag === filter || p.type === filter);
     list.innerHTML = pubs.map(p => `
       <article class="publication" data-tag="${escapeHtml(p.tag)}">
         <div class="meta">
@@ -117,12 +163,13 @@ function fmtDate(iso) {
         </div>
         <div>
           <h3>${escapeHtml(p.title)}</h3>
+          ${p.doi && /^10\.\d{4,9}\/[\w.()/;:\-]+$/i.test(p.doi) ? `<a href="https://doi.org/${escapeHtml(p.doi)}" target="_blank" rel="noopener noreferrer">DOI ↗</a>` : p.sourceUrl && /^https:\/\/www\.eria\.org\/uploads\/media\//.test(p.sourceUrl) ? `<a href="${escapeHtml(p.sourceUrl)}" target="_blank" rel="noopener noreferrer">Publisher ↗</a>` : ''}
           <p>${escapeHtml(p.authors)}${p.venue ? ` <span class="pub-venue">· ${escapeHtml(p.venue)}</span>` : ''}</p>
         </div>
       </article>
     `).join('');
     if (updatedEl) {
-      updatedEl.textContent = `Showing ${pubs.length} of ${PUBLICATIONS.length} publications${syncLabel() ? ' · ' + syncLabel() : ''}`;
+      updatedEl.textContent = `Showing ${pubs.length} of ${PUBLICATIONS.length} records${publicationDataLoaded ? '' : ' · verified fallback list'}`;
     }
   }
 
@@ -137,8 +184,7 @@ function fmtDate(iso) {
     });
   });
 
-  // Swap in the full Google Scholar list when data/scholar-publications.json
-  // is available; otherwise keep the curated fallback list.
+  // Load the curated publication snapshot; otherwise keep the verified subset.
   (async () => {
     try {
       const resp = await fetch('data/scholar-publications.json', { signal: AbortSignal.timeout(8000) });
@@ -149,6 +195,7 @@ function fmtDate(iso) {
         .filter(p => Number.isInteger(p.year))
         .sort((a, b) => (b.year || 0) - (a.year || 0))
         .map(p => ({ ...p, tag: tagPublication(p) }));
+      publicationDataLoaded = true;
       const active = document.querySelector('.filters button.active');
       render(active ? active.dataset.filter : 'all');
     } catch (_) { /* keep curated fallback list */ }

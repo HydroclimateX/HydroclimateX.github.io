@@ -1,11 +1,12 @@
 [
   {
-    "title": "Systematic evaluation and correction of extreme water level in global storm surge simulation",
+    "title": "Systematic Evaluation and Correction of Extreme Water Level in Global Storm Surge Simulation",
     "authors": "Y Li, Z Jiang, S Wu, J Gao, A Sharma",
     "venue": "Geophysical Research Letters 53 (6), e2025GL119793",
     "year": 2026,
     "citations": 2,
-    "type": "article"
+    "type": "article",
+    "doi": "10.1029/2025GL119793"
   },
   {
     "title": "Season-Ahead Flood Quantile Forecasting with Climate-Informed Models for Indian Catchments",
@@ -13,7 +14,8 @@
     "venue": "Journal of Hydrologic Engineering 31 (3), 04026009",
     "year": 2026,
     "citations": 1,
-    "type": "article"
+    "type": "article",
+    "doi": "10.1061/JHYEFF.HEENG-6750"
   },
   {
     "title": "A physics-informed data-driven framework for 30m soil moisture estimation from multi-source datasets",
@@ -21,7 +23,32 @@
     "venue": "Journal of Hydrology: Regional Studies 66, 103656",
     "year": 2026,
     "citations": 0,
-    "type": "article"
+    "type": "article",
+    "doi": "10.1016/j.ejrh.2026.103656"
+  },
+  {
+    "title": "Spectral transformation of hydroclimate predictors enhances flood and drought forecasting",
+    "authors": "Z Jiang, A Sharma",
+    "venue": "EGU General Assembly 2026, EGU26-3661",
+    "year": 2026,
+    "type": "conference",
+    "doi": "10.5194/egusphere-egu26-3661"
+  },
+  {
+    "title": "Continuous Spectral Transformation for Forecasting Hydroclimatic Extremes",
+    "authors": "S Thapa, L Zhang, A Sharma, Z Jiang",
+    "venue": "EGU General Assembly 2026, EGU26-16283",
+    "year": 2026,
+    "type": "conference",
+    "doi": "10.5194/egusphere-egu26-16283"
+  },
+  {
+    "title": "Spectrum Transformation Enhanced Spatiotemporal Learning for Decadal Hydrological Forecasts",
+    "authors": "L Zhang, S Thapa, A Sharma, Z Jiang",
+    "venue": "EGU General Assembly 2026, EGU26-16447",
+    "year": 2026,
+    "type": "conference",
+    "doi": "10.5194/egusphere-egu26-16447"
   },
   {
     "title": "Spectrally transformed CMIP6 decadal projections improve interannual rainfall forecasts",
@@ -29,15 +56,17 @@
     "venue": "Journal of Hydrology 655, 132870",
     "year": 2025,
     "citations": 5,
-    "type": "article"
+    "type": "article",
+    "doi": "10.1016/j.jhydrol.2025.132870"
   },
   {
-    "title": "Spectrally transformed hydroclimatic covariates improve seasonal flood forecasting",
+    "title": "Spectrally Transformed Hydroclimatic Covariates Improve Seasonal Flood Forecasting",
     "authors": "Z Jiang, B Merz, A Sharma",
     "venue": "Geophysical Research Letters 52 (14), e2025GL115176",
     "year": 2025,
     "citations": 1,
-    "type": "article"
+    "type": "article",
+    "doi": "10.1029/2025GL115176"
   },
   {
     "title": "Decadal drought prediction via spectral transformation of projected Sea Surface Temperatures",
@@ -45,7 +74,8 @@
     "venue": "Journal of Hydrology X 27, 100203",
     "year": 2025,
     "citations": 1,
-    "type": "article"
+    "type": "article",
+    "doi": "10.1016/j.hydroa.2025.100203"
   },
   {
     "title": "Enhancing Seasonal Flood Forecasts through Spectral Transformation of Hydroclimatic Covariates",
@@ -54,6 +84,14 @@
     "year": 2025,
     "citations": 0,
     "type": "conference"
+  },
+  {
+    "title": "Predicting extreme precipitation events using machine learning techniques based on cumulative distribution function (CDF) analysis of meteorological factors",
+    "authors": "X Wu, Z Jiang, A Sharma",
+    "venue": "EGU General Assembly 2025, EGU25-13959",
+    "year": 2025,
+    "type": "conference",
+    "doi": "10.5194/egusphere-egu25-13959"
   },
   {
     "title": "Interannual to decadal drought forecasting framework for water resource management under climate change",
@@ -109,15 +147,17 @@
     "venue": "Earth's Future 11 (7)",
     "year": 2023,
     "citations": 14,
-    "type": "article"
+    "type": "article",
+    "doi": "10.1029/2022EF003350"
   },
   {
-    "title": "A new method for postprocessing numerical weather predictions using quantile mapping in the frequency domain",
+    "title": "A New Method for Postprocessing Numerical Weather Predictions Using Quantile Mapping in the Frequency Domain",
     "authors": "Z Jiang, F Johnson",
     "venue": "Monthly Weather Review 151 (8), 1909-1925",
     "year": 2023,
     "citations": 8,
-    "type": "article"
+    "type": "article",
+    "doi": "10.1175/MWR-D-22-0217.1"
   },
   {
     "title": "Stochastic Simulation of Daily Streamflow for Reservoir Planning Considering Climate Change-a Comparison of Methods",
@@ -158,6 +198,15 @@
     "year": 2023,
     "citations": 0,
     "type": "conference"
+  },
+  {
+    "title": "Enhancing water supply management through improved rainfall anomaly forecasting over medium to long term",
+    "authors": "Z Jiang, G Kibria, A Sharma",
+    "venue": "IUGG General Assembly 2023, IUGG23-4782",
+    "year": 2023,
+    "citations": 0,
+    "type": "conference",
+    "doi": "10.57757/IUGG23-4782"
   },
   {
     "title": "Investigating the linkage between extreme rainstorms and concurrent synoptic features: A case study in Henan, Central China",
@@ -221,7 +270,8 @@
     "venue": "Journal of Hydrology 603, 126816",
     "year": 2021,
     "citations": 16,
-    "type": "article"
+    "type": "article",
+    "doi": "10.1016/j.jhydrol.2021.126816"
   },
   {
     "title": "WASP: WAvelet System Prediction",
@@ -261,7 +311,8 @@
     "venue": "Water Resources Research 56 (3), e2019WR026962",
     "year": 2020,
     "citations": 41,
-    "type": "article"
+    "type": "article",
+    "doi": "10.1029/2019WR026962"
   },
   {
     "title": "A wavelet-based tool to modulate variance in predictors: An application to predicting drought anomalies",
@@ -269,7 +320,8 @@
     "venue": "Environmental Modelling & Software 135, 104907",
     "year": 2020,
     "citations": 40,
-    "type": "article"
+    "type": "article",
+    "doi": "10.1016/j.envsoft.2020.104907"
   },
   {
     "title": "Using a regional climate model to develop index-based drought insurance for sovereign disaster risk transfer",
@@ -317,31 +369,17 @@
     "venue": "Advances in Water Resources 134, 103430",
     "year": 2019,
     "citations": 15,
-    "type": "article"
+    "type": "article",
+    "doi": "10.1016/j.advwatres.2019.103430"
   },
   {
-    "title": "ASEAN Food Security under the 2 C-4 C Global Warming Climate Change Scenarios",
-    "authors": "SV Raghavan, Z Jiang, J Hur, J Liu, S Nguyen Ngoc",
-    "venue": "Towards a Resilient ASEAN 1, 37-52",
+    "title": "ASEAN Food Security under the 2°C-4°C Global Warming Climate Change Scenarios",
+    "authors": "SV Raghavan, Z Jiang, J Hur, J Liu, NN Son, SY Liong",
+    "venue": "Towards a Resilient ASEAN, Volume 1, 37–52",
     "year": 2019,
     "citations": 14,
-    "type": "book chapter"
-  },
-  {
-    "title": "ASEAN Food Security Under Climate Change Scenarios: A 2° C-4° C Warming Assessment",
-    "authors": "SV Raghavan, J Ze, J Hur, L Jiandong, NN Son, L Shie-Yui",
-    "venue": "< bound method Organization. get_name_with_acronym of< Organization …",
-    "year": 2019,
-    "citations": 0,
-    "type": "article"
-  },
-  {
-    "title": "Flood modelling framework for Kuching City, Malaysia: Overcoming the lack of data",
-    "authors": "D Kim, Y Sun, D Wendi, Z Jiang, SY Liong, P Gourbesville",
-    "venue": "Advances in Hydroinformatics: SimHydro 2017-Choosing The Right Model in …",
-    "year": 2018,
-    "citations": 15,
-    "type": "conference"
+    "type": "book chapter",
+    "sourceUrl": "https://www.eria.org/uploads/media/Books/2019-Towards-a-Resilient-ASEAN-Vol1/07_Disaster-Climate-change-vol.1-Chapter-3.pdf"
   },
   {
     "title": "Projected impacts of climate change on stream flow and groundwater of Nee Soon freshwater swamp forest, Singapore",
@@ -352,12 +390,13 @@
     "type": "article"
   },
   {
-    "title": "Flood modelling framework for Kuching City, Malaysia",
+    "title": "Flood Modelling Framework for Kuching City, Malaysia: Overcoming the Lack of Data",
     "authors": "D Kim, Y Sun, D Wendi, Z Jiang, SY Liong, P Gourbesville",
-    "venue": "",
+    "venue": "Advances in Hydroinformatics, Springer Water, 559–568",
     "year": 2018,
-    "citations": 0,
-    "type": "article"
+    "citations": 15,
+    "type": "conference",
+    "doi": "10.1007/978-981-10-7218-5_39"
   },
   {
     "title": "Distributional Impacts of Climate Change and Food Security in Southeast Asia",
@@ -381,14 +420,6 @@
     "venue": "Chemosphere 99, 102-108",
     "year": 2014,
     "citations": 95,
-    "type": "article"
-  },
-  {
-    "title": "Enhancing water supply management through improved rainfall anomaly forecasting over medium to long term",
-    "authors": "Z Jiang, G Kibria, A Sharma",
-    "venue": "",
-    "year": null,
-    "citations": 0,
     "type": "article"
   }
 ]
