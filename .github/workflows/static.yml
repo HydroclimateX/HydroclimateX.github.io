@@ -26,43 +26,64 @@ concurrency:
 
 jobs:
   deploy:
+    if: github.ref == 'refs/heads/main'
+    timeout-minutes: 20
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: main
 
       # --- Refresh Scholar data (schedule / manual only) --------------------
       - name: Refresh public Google Scholar profile and publications
         id: scholar_refresh
         if: github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.refresh_scholar == true)
         continue-on-error: true
-        run: python3 scripts/sync_scholar.py --write --retries 3
-
-      - name: Keep last verified Scholar data when refresh is unavailable
-        if: steps.scholar_refresh.outcome == 'failure'
         run: |
-          echo "::warning::Google Scholar declined the scheduled refresh. The site will keep the last verified data and still deploy."
+          cp data/scholar-publications.json "$RUNNER_TEMP/publications.json"
+          python3 scripts/sync_scholar.py --write --retries 3 \
+            --stats-out "$RUNNER_TEMP/stats.json" --pubs-out "$RUNNER_TEMP/publications.json"
 
-      - name: Commit refreshed Scholar data
-        if: steps.scholar_refresh.outcome == 'success'
+      # Record a real monthly check even if Scholar refuses the request.
+      # Failed or partial writes never enter the published directory.
+      - name: Record Scholar check and publish only complete snapshots
+        if: steps.scholar_refresh.outcome == 'success' || steps.scholar_refresh.outcome == 'failure'
+        env:
+          RESULT: ${{ steps.scholar_refresh.outcome }}
         run: |
-          if git diff --quiet -- data/scholar-stats.json data/scholar-publications.json; then
-            echo "No Scholar changes to commit."
+          if [ "$RESULT" = success ]; then
+            cp "$RUNNER_TEMP/stats.json" data/scholar-stats.json
+            cp "$RUNNER_TEMP/publications.json" data/scholar-publications.json
           else
-            git config user.name "github-actions[bot]"
-            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git add data/scholar-stats.json data/scholar-publications.json
-            git commit -m "chore: refresh Google Scholar profile"
-            git push
+            echo "::warning::Scholar refresh failed. Keeping the last verified snapshot."
           fi
+          python3 - <<'PY'
+          import datetime, json, os
+          from pathlib import Path
+          check = {
+              "checkedAt": datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds"),
+              "result": os.environ["RESULT"],
+              "snapshot": json.loads(Path("data/scholar-stats.json").read_text())["updatedAt"],
+              "run": os.environ["GITHUB_RUN_ID"],
+          }
+          Path(".github/scholar-sync.json").write_text(json.dumps(check, indent=2) + "\n")
+          PY
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add .github/scholar-sync.json data/scholar-stats.json data/scholar-publications.json
+          git commit -m "chore: record Scholar refresh ($RESULT)"
+          git push origin HEAD:main
 
       # --- Build the published artifact (web root only) ----------------------
       - name: Stage web-root files for Pages
         run: |
           mkdir -p _site
           cp index.html main.js style.css _site/
+          built=$(TZ=Asia/Shanghai date '+%Y-%m-%d %H:%M')
+          sed "s|<!-- site-build -->|<span>Site built <time datetime='${built/ /T}+08:00'>$built UTC+8</time></span>|" index.html > _site/index.html
           if [ -f analytics.js ]; then
             cp analytics.js _site/
           fi

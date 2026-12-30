@@ -71,3 +71,33 @@ for domain in wasp lisflood analytics telemetry wqm synthesis; do
     | openssl x509 -noout -subject -dates
 done
 ```
+
+## Diagnose 521 before redeploying
+
+Run `./deploy-host-frontdoor.sh --check-public` from a client. Run
+`./deploy-host-frontdoor.sh --check` on the ECS host to compare Docker
+(18443), host Nginx (443) and public HTTPS. Both modes are read-only, check
+all six apps plus LISFLOOD runner readiness, and return nonzero on any transport error or non-200 response.
+They never contact Nextcloud. HTTP 000 indicates a transport or TLS failure.
+Check the first failing layer before changing anything.
+
+- Docker fails locally — inspect container health, port bindings, and certificates.
+- Docker works, host fails — check `sudo nginx -t`, listening sockets and
+  `sudo journalctl -u nginx -n 30 --no-pager`. If Nginx is inactive and
+  the configuration is valid with 80 and 443 free, start the existing service.
+- Both work, public fails — verify Cloudflare's origin A/AAAA records against
+  the current ECS public IP, proxy mode, origin TLS port, security group and
+  firewall rules for Cloudflare's current source ranges. A proxied lookup
+  returns edge addresses. Do not run a bootstrap that expects the ECS IP in
+  public DNS. The apex and www use Pages independently.
+
+For LAN-only Nextcloud, first confirm all clients resolve and reach the LAN
+server with a valid certificate while the tunnel is unavailable. Check shares,
+WebDAV and renewal dependencies before retiring the cloud virtual host, DNS
+record and dedicated FRP mapping. Keep the shared Nginx and any unrelated FRP
+mappings intact. Use the explicit recovery mode above for application deploys.
+
+
+A 200 response from LISFLOOD `/health` checks the web tier only. If
+`/api/lisflood/ready` reports 507, check free space on the cache mount.
+The runner requires 15 GiB free. See [storage recovery](lisflood_runner/README.md#low-storage-recovery).

@@ -257,10 +257,15 @@ def merge_publications(existing: list[dict], fetched: list[dict]) -> list[dict]:
     fetched_keys = {_canonical_key(p["title"]) for p in valid}
     if not valid or (existing_keys and len(existing_keys & fetched_keys) < len(existing_keys) * 0.5):
         raise RuntimeError("Scholar response is incomplete or does not match the existing profile")
-    # Preserve all existing authoritative fields, including title, venue, DOI and type.
-    merged = { _canonical_key(p["title"]): dict(p) for p in existing }
+    if len(existing_keys) != len(existing):
+        raise RuntimeError("Ambiguous curated titles; review colliding records before syncing")
+    merged = {_canonical_key(p["title"]): dict(p) for p in existing}
     for row in valid:
         key = _canonical_key(row["title"])
+        # A known secondary listing can have zero citations. Never use it as
+        # the primary record, even if it arrives first or alone.
+        if _title_key(row["title"]) in _TITLE_ALIASES:
+            continue
         if key in merged:
             if isinstance(row.get("citations"), int):
                 merged[key]["citations"] = row["citations"]
@@ -295,13 +300,15 @@ def main() -> int:
         print(f"ERROR: {exc}", file=sys.stderr)
         return 1
 
+    synced = datetime.datetime.now(datetime.timezone.utc).replace(microsecond=0)
     stats_json = {
         "user": args.user,
         "name": stats.get("name", ""),
         "citations": stats.get("citations", 0),
         "hIndex": stats.get("hIndex", 0),
         "i10Index": stats.get("i10Index", 0),
-        "updatedAt": datetime.date.today().isoformat(),
+        "updatedAt": synced.date().isoformat(),
+        "syncedAt": synced.isoformat().replace("+00:00", "Z"),
     }
     pubs_json = pubs
 

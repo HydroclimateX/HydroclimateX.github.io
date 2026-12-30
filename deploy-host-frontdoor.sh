@@ -14,13 +14,13 @@ NGINX_HTTPS_PUBLISH="127.0.0.1:18443"
 ALLOW_CLOUD_UNAVAILABLE="${FRONTDOOR_ALLOW_CLOUD_UNAVAILABLE:-0}"
 VERIFY_ATTEMPTS="${FRONTDOOR_VERIFY_ATTEMPTS:-15}"
 VERIFY_DELAY_SECONDS="${FRONTDOOR_VERIFY_DELAY_SECONDS:-1}"
-DOMAINS=(
-  wasp.hydroclimatex.com
-  lisflood.hydroclimatex.com
-  analytics.hydroclimatex.com
-  telemetry.hydroclimatex.com
-  wqm.hydroclimatex.com
-  synthesis.hydroclimatex.com
+APP_ENDPOINTS=(
+  wasp.hydroclimatex.com/api/health
+  lisflood.hydroclimatex.com/health
+  analytics.hydroclimatex.com/health
+  telemetry.hydroclimatex.com/config.json
+  wqm.hydroclimatex.com/health
+  synthesis.hydroclimatex.com/health
 )
 
 BACKUP_DIR=""
@@ -130,6 +130,39 @@ verify_public_endpoint() {
     "https://$domain$path" >/dev/null
 }
 
+verify_apps() {
+  local check="$1" endpoint
+  for endpoint in "${APP_ENDPOINTS[@]}"; do
+    "$check" "${endpoint%%/*}" "/${endpoint#*/}"
+  done
+}
+
+# Read-only diagnostics. Keep TLS hostname validation on every hop.
+diagnose_apps() {
+  local layer endpoint domain url code failed=0
+  local -a options
+  for layer in "$@"; do
+    # Static LISFLOOD /health can be 200 while the runner rejects simulations.
+    for endpoint in "${APP_ENDPOINTS[@]}" lisflood.hydroclimatex.com/api/lisflood/ready; do
+      domain="${endpoint%%/*}"
+      url="https://$endpoint"
+      options=()
+      case "$layer" in
+        docker) options=(--resolve "$domain:18443:127.0.0.1")
+                url="https://$domain:18443/${endpoint#*/}" ;;
+        host)   options=(--resolve "$domain:443:127.0.0.1") ;;
+      esac
+      if ! code=$(curl --silent --show-error --noproxy '*' --max-time 8 \
+          --output /dev/null --write-out '%{http_code}' ${options[@]+"${options[@]}"} "$url"); then
+        failed=1
+      fi
+      printf '%-7s %-45s HTTP %s\n' "$layer" "$endpoint" "$code"
+      [[ "$code" == 200 ]] || failed=1
+    done
+  done
+  return "$failed"
+}
+
 rollback() {
   local status="${1:-1}"
   trap - ERR INT TERM
@@ -180,7 +213,9 @@ main() {
     curl --fail --silent --show-error --max-time 20 --noproxy '*' \
       https://cloud.hydroclimatex.com/status.php >/dev/null || fail "Nextcloud status endpoint is unavailable"
   fi
-  for domain in "${DOMAINS[@]}"; do
+  local endpoint domain
+  for endpoint in "${APP_ENDPOINTS[@]}"; do
+    domain="${endpoint%%/*}"
     certificate_is_valid "$domain" || fail "missing, mismatched, or expiring certificate for $domain"
   done
   ensure_publish_port_available_or_owned 18080 80 || fail "port 18080 is already owned by another process"
@@ -211,12 +246,7 @@ main() {
   docker compose build nginx
   info "Starting the Docker proxy on loopback ports 18080 and 18443."
   NGINX_CONFIG=nginx.analytics.conf docker compose up -d --no-build --force-recreate --wait --wait-timeout 180 nginx
-  verify_local_backend wasp.hydroclimatex.com /api/health
-  verify_local_backend lisflood.hydroclimatex.com /health
-  verify_local_backend analytics.hydroclimatex.com /health
-  verify_local_backend telemetry.hydroclimatex.com /config.json
-  verify_local_backend wqm.hydroclimatex.com /health
-  verify_local_backend synthesis.hydroclimatex.com /health
+  verify_apps verify_local_backend
 
   info "Installing application virtual hosts without changing the Nextcloud site."
   install -d -m 0755 "$HOST_NGINX_ROOT/sites-available" "$HOST_NGINX_ROOT/sites-enabled" "$HOST_NGINX_ROOT/snippets"
@@ -227,22 +257,12 @@ main() {
   systemctl reload nginx
 
   info "Waiting for the host Nginx workers to serve the application certificates."
-  verify_host_frontdoor wasp.hydroclimatex.com /api/health
-  verify_host_frontdoor lisflood.hydroclimatex.com /health
-  verify_host_frontdoor analytics.hydroclimatex.com /health
-  verify_host_frontdoor telemetry.hydroclimatex.com /config.json
-  verify_host_frontdoor wqm.hydroclimatex.com /health
-  verify_host_frontdoor synthesis.hydroclimatex.com /health
+  verify_apps verify_host_frontdoor
 
   if [[ "$ALLOW_CLOUD_UNAVAILABLE" == "0" ]]; then
     verify_public_endpoint cloud.hydroclimatex.com /status.php
   fi
-  verify_public_endpoint wasp.hydroclimatex.com /api/health
-  verify_public_endpoint lisflood.hydroclimatex.com /health
-  verify_public_endpoint analytics.hydroclimatex.com /health
-  verify_public_endpoint telemetry.hydroclimatex.com /config.json
-  verify_public_endpoint wqm.hydroclimatex.com /health
-  verify_public_endpoint synthesis.hydroclimatex.com /health
+  verify_apps verify_public_endpoint
   install_renewal_script
 
   trap - ERR INT TERM
@@ -252,5 +272,10 @@ main() {
 }
 
 if [[ "${BASH_SOURCE[0]}" == "$0" ]]; then
-  main "$@"
+  case "${1:-}" in
+    --check-public) diagnose_apps public ;;
+    --check) diagnose_apps docker host public ;;
+    "") main ;;
+    *) fail "usage: $0 [--check-public|--check]" ;;
+  esac
 fi

@@ -3,8 +3,8 @@
  *
  * Features:
  * - Mobile menu toggle
- * - Google Scholar metrics (facts bar + footer year)
- * - Publication list: featured cards + filterable full list
+ * - Google Scholar sync time and footer year
+ * - Filterable publication list
  */
 
 // ================================================================
@@ -29,24 +29,33 @@
 })();
 
 // ================================================================
-// 3. Google Scholar metrics (from data/scholar-stats.json)
+// 3. Snapshot metadata
 // ================================================================
+async function loadSnapshot(file) {
+  const signal = window.AbortSignal?.timeout?.(8000);
+  const response = await fetch(`data/${file}.json`, { signal, cache: 'no-cache' });
+  if (!response.ok) throw new Error(`HTTP ${response.status}`);
+  return response.json();
+}
+
 (async function () {
-  const metricsEl = document.getElementById('scholar-metrics');
-  const updatedEl = document.getElementById('scholar-updated');
+  const time = document.getElementById('scholar-updated');
+  if (!time) return;
   try {
-    const resp = await fetch('data/scholar-stats.json', { signal: AbortSignal.timeout(8000) });
-    if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
-    const s = await resp.json();
-    if (metricsEl && Number.isFinite(s.citations) && Number.isFinite(s.hIndex)) {
-      metricsEl.textContent = `${s.citations} citations · h-index ${s.hIndex} · i10-index ${s.i10Index}`;
-    }
-    if (updatedEl) {
-      updatedEl.textContent = s.updatedAt
-        ? `Scholar snapshot: ${fmtDate(s.updatedAt)}`
-        : 'Scholar snapshot date unavailable';
-    }
-  } catch (_) { /* keep the HTML fallback */ }
+    const { syncedAt, updatedAt } = await loadSnapshot('scholar-stats');
+    const stamp = syncedAt || updatedAt;
+    if (typeof stamp !== 'string') return;
+    // Historic snapshots are date-only. Never invent a time for them.
+    const dayOnly = /^\d{4}-\d{2}-\d{2}$/.test(stamp);
+    const date = new Date(stamp);
+    if (!Number.isFinite(date.getTime())) return;
+    const text = date.toLocaleString('en-GB', {
+      timeZone: 'Asia/Shanghai', day: 'numeric', month: 'short', year: 'numeric',
+      ...(dayOnly ? {} : { hour: '2-digit', minute: '2-digit' })
+    });
+    time.dateTime = stamp;
+    time.textContent = dayOnly ? text : `${text} UTC+8`;
+  } catch (_) { /* retain the unavailable label */ }
 })();
 
 // ================================================================
@@ -139,10 +148,18 @@ function escapeHtml(s) {
     ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 }
 
-function fmtDate(iso) {
-  const [y, m, d] = iso.split('-').map(Number);
-  if (!y || !m || !d) return 'unknown date';
-  return new Date(y, m - 1, d).toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' });
+function publicationLink({ doi, sourceUrl }) {
+  let url, label;
+  if (/^10\.\d{4,9}\/[\w.()/;:\-]+$/i.test(doi)) {
+    url = `https://doi.org/${doi}`;
+    label = 'DOI';
+  } else if (/^https:\/\/www\.eria\.org\/uploads\/media\//.test(sourceUrl)) {
+    url = sourceUrl;
+    label = 'Publisher';
+  } else {
+    return '';
+  }
+  return `<a href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer">${label} ↗</a>`;
 }
 
 // ================================================================
@@ -163,7 +180,7 @@ function fmtDate(iso) {
         </div>
         <div>
           <h3>${escapeHtml(p.title)}</h3>
-          ${p.doi && /^10\.\d{4,9}\/[\w.()/;:\-]+$/i.test(p.doi) ? `<a href="https://doi.org/${escapeHtml(p.doi)}" target="_blank" rel="noopener noreferrer">DOI ↗</a>` : p.sourceUrl && /^https:\/\/www\.eria\.org\/uploads\/media\//.test(p.sourceUrl) ? `<a href="${escapeHtml(p.sourceUrl)}" target="_blank" rel="noopener noreferrer">Publisher ↗</a>` : ''}
+          ${publicationLink(p)}
           <p>${escapeHtml(p.authors)}${p.venue ? ` <span class="pub-venue">· ${escapeHtml(p.venue)}</span>` : ''}</p>
         </div>
       </article>
@@ -187,14 +204,15 @@ function fmtDate(iso) {
   // Load the curated publication snapshot; otherwise keep the verified subset.
   (async () => {
     try {
-      const resp = await fetch('data/scholar-publications.json', { signal: AbortSignal.timeout(8000) });
-      if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
-      const data = await resp.json();
-      if (!Array.isArray(data) || data.length === 0) throw new Error('empty list');
-      PUBLICATIONS = data
+      const data = await loadSnapshot('scholar-publications');
+      if (!Array.isArray(data)) return;
+      const records = data
+        .filter(p => p && typeof p.title === 'string' && p.title.trim())
         .filter(p => Number.isInteger(p.year))
-        .sort((a, b) => (b.year || 0) - (a.year || 0))
+        .sort((a, b) => b.year - a.year)
         .map(p => ({ ...p, tag: tagPublication(p) }));
+      if (!records.length) return;
+      PUBLICATIONS = records;
       publicationDataLoaded = true;
       const active = document.querySelector('.filters button.active');
       render(active ? active.dataset.filter : 'all');

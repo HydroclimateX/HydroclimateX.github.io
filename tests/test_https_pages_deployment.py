@@ -69,6 +69,8 @@ case '{command}' in
       exit 0
     fi
     if [[ "$*" == *"x509"*"-pubkey"* ]]; then printf 'public-key'; exit 0; fi
+    # Consume the upstream key like openssl so pipefail cannot race SIGPIPE.
+    if [[ "$*" == *"pkey"*"-pubin"* ]]; then cat; exit 0; fi
     if [[ "$*" == *"pkey"*"-pubout"* ]]; then
       if [[ -n "${{WASP_PRIVATE_PUBLIC_KEY:-}}" ]]; then
         count=0
@@ -275,6 +277,7 @@ class HttpsPagesDeploymentTests(unittest.TestCase):
             root = Path(temporary_directory)
             for filename in ("index.html", "main.js", "style.css"):
                 (root / filename).touch()
+            (root / "index.html").write_text("<!-- site-build -->")
             for page in ("wasp-web", "wqm-web", "synthesis-web"):
                 (root / "showcase" / page).mkdir(parents=True)
                 (root / "showcase" / page / "index.html").touch()
@@ -292,6 +295,7 @@ class HttpsPagesDeploymentTests(unittest.TestCase):
 
             self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
             self.assertTrue((root / "_site" / "figs" / "Flood&Drought.jpeg").is_file())
+            self.assertIn("+08:00", (root / "_site/index.html").read_text())
 
     def test_nginx_terminates_tls_and_leaves_cors_to_fastapi(self) -> None:
         nginx = read("nginx.conf")
@@ -1281,18 +1285,8 @@ class HostFrontDoorTests(unittest.TestCase):
             stubs = root / "stubs"
             stubs.mkdir()
             log = root / "calls.log"
-            for command in ("nginx", "systemctl", "curl"):
+            for command in ("nginx", "systemctl", "curl", "openssl"):
                 write_command_stub(stubs, command)
-            openssl = stubs / "openssl"
-            openssl.write_text(
-                "#!/usr/bin/env bash\n"
-                "if [[ \"$*\" == *'-checkend'* ]]; then exit 0; fi\n"
-                "if [[ \"$*\" == *'x509'*'-pubkey'* ]]; then printf 'public-key'; exit 0; fi\n"
-                "if [[ \"$*\" == *'pkey'* ]]; then printf 'public-key'; exit 0; fi\n"
-                "exit 0\n",
-                encoding="utf-8",
-            )
-            openssl.chmod(0o755)
             docker = stubs / "docker"
             docker.write_text(
                 "#!/usr/bin/env bash\n"
@@ -1439,17 +1433,6 @@ class HostFrontDoorTests(unittest.TestCase):
             log = root / "calls.log"
             for command in ("docker", "nginx", "systemctl", "openssl", "curl"):
                 write_command_stub(stubs, command)
-            openssl = stubs / "openssl"
-            openssl.write_text(
-                "#!/usr/bin/env bash\n"
-                "printf 'openssl NGINX_CONFIG=%s args=%s\\n' \"${NGINX_CONFIG:-}\" \"$*\" >> \"$WASP_TEST_LOG\"\n"
-                "if [[ \"$*\" == *'-checkend'* ]]; then exit 0; fi\n"
-                "if [[ \"$*\" == *'x509'*'-pubkey'* ]]; then printf 'public-key'; exit 0; fi\n"
-                "if [[ \"$*\" == *'pkey'* ]]; then printf 'public-key'; exit 0; fi\n"
-                "exit 0\n",
-                encoding="utf-8",
-            )
-            openssl.chmod(0o755)
             ss = stubs / "ss"
             ss.write_text(
                 "#!/usr/bin/env bash\nprintf 'LISTEN 0 4096 *:18082 *:*\\n'\n",
@@ -1524,17 +1507,6 @@ class HostFrontDoorTests(unittest.TestCase):
             log = root / "calls.log"
             for command in ("docker", "nginx", "systemctl", "openssl", "curl"):
                 write_command_stub(stubs, command)
-            openssl = stubs / "openssl"
-            openssl.write_text(
-                "#!/usr/bin/env bash\n"
-                "printf 'openssl NGINX_CONFIG=%s args=%s\\n' \"${NGINX_CONFIG:-}\" \"$*\" >> \"$WASP_TEST_LOG\"\n"
-                "if [[ \"$*\" == *'-checkend'* ]]; then exit 0; fi\n"
-                "if [[ \"$*\" == *'x509'*'-pubkey'* ]]; then printf 'public-key'; exit 0; fi\n"
-                "if [[ \"$*\" == *'pkey'* ]]; then printf 'public-key'; exit 0; fi\n"
-                "exit 0\n",
-                encoding="utf-8",
-            )
-            openssl.chmod(0o755)
             ss = stubs / "ss"
             ss.write_text(
                 "#!/usr/bin/env bash\nprintf 'LISTEN 0 4096 *:7000 *:*\\n'\n",
@@ -1613,6 +1585,29 @@ class HostFrontDoorTests(unittest.TestCase):
 
             self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
             self.assertEqual(count_file.read_text(encoding="utf-8"), "3")
+
+    def test_read_only_probes_report_every_layer_after_one_failure(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            curl = Path(tmp) / "curl"
+            curl.write_text(
+                "#!/bin/bash\n"
+                'case "$*" in\n'
+                '  *127.0.0.1*) echo 200 ;;\n'
+                '  *lisflood*/ready) echo 507 ;;\n'
+                '  *) echo 200 ;;\n'
+                'esac\n'
+            )
+            curl.chmod(0o755)
+            for option, count in [("--check-public", 7), ("--check", 21)]:
+                result = subprocess.run(
+                    [str(ROOT / "deploy-host-frontdoor.sh"), option],
+                    env=dict(os.environ, PATH=tmp + os.pathsep + os.environ["PATH"]),
+                    capture_output=True, text=True,
+                )
+                self.assertEqual(result.returncode, 1)
+                self.assertEqual(len(result.stdout.splitlines()), count)
+                self.assertEqual(result.stdout.count("507"), 1)
+                self.assertNotIn("cloud.hydroclimatex.com", result.stdout)
 
     def test_frontdoor_runbook_documents_safe_cutover(self) -> None:
         runbook = read("HOST_FRONTDOOR.md")

@@ -13,7 +13,7 @@
     "authors": "A Ganapathy, Z Jiang, A Agarwal",
     "venue": "Journal of Hydrologic Engineering 31 (3), 04026009",
     "year": 2026,
-    "citations": 1,
+    "citations": 2,
     "type": "article",
     "doi": "10.1061/JHYEFF.HEENG-6750"
   },
@@ -60,6 +60,15 @@
     "doi": "10.1016/j.jhydrol.2025.132870"
   },
   {
+    "title": "Decadal drought prediction via spectral transformation of projected Sea Surface Temperatures",
+    "authors": "Z Jiang, A Sharma",
+    "venue": "Journal of Hydrology X 27, 100203",
+    "year": 2025,
+    "citations": 3,
+    "type": "article",
+    "doi": "10.1016/j.hydroa.2025.100203"
+  },
+  {
     "title": "Spectrally Transformed Hydroclimatic Covariates Improve Seasonal Flood Forecasting",
     "authors": "Z Jiang, B Merz, A Sharma",
     "venue": "Geophysical Research Letters 52 (14), e2025GL115176",
@@ -67,15 +76,6 @@
     "citations": 1,
     "type": "article",
     "doi": "10.1029/2025GL115176"
-  },
-  {
-    "title": "Decadal drought prediction via spectral transformation of projected Sea Surface Temperatures",
-    "authors": "Z Jiang, A Sharma",
-    "venue": "Journal of Hydrology X 27, 100203",
-    "year": 2025,
-    "citations": 1,
-    "type": "article",
-    "doi": "10.1016/j.hydroa.2025.100203"
   },
   {
     "title": "Enhancing Seasonal Flood Forecasts through Spectral Transformation of Hydroclimatic Covariates",
@@ -138,7 +138,7 @@
     "authors": "Y Wu, Y Li, Z Jiang, Z Xu, M Yang, J Ding, C Zhang",
     "venue": "ACS ES&T Engineering",
     "year": 2023,
-    "citations": 23,
+    "citations": 26,
     "type": "article"
   },
   {
@@ -146,7 +146,7 @@
     "authors": "Z Jiang, F Johnson, A Sharma",
     "venue": "Earth's Future 11 (7)",
     "year": 2023,
-    "citations": 14,
+    "citations": 16,
     "type": "article",
     "doi": "10.1029/2022EF003350"
   },
@@ -155,7 +155,7 @@
     "authors": "Z Jiang, F Johnson",
     "venue": "Monthly Weather Review 151 (8), 1909-1925",
     "year": 2023,
-    "citations": 8,
+    "citations": 9,
     "type": "article",
     "doi": "10.1175/MWR-D-22-0217.1"
   },
@@ -209,6 +209,15 @@
     "doi": "10.57757/IUGG23-4782"
   },
   {
+    "title": "Improved Daily Streamflow Simulation for Future Climates using non-Parametric methods and Optimal Predictor Selection",
+    "authors": "U Haberlandt, Z Jiang, A Sharma",
+    "venue": "XXVIII General Assembly of the International Union of Geodesy and Geophysics …",
+    "year": 2023,
+    "citations": 0,
+    "type": "conference",
+    "source": "Google Scholar"
+  },
+  {
     "title": "Investigating the linkage between extreme rainstorms and concurrent synoptic features: A case study in Henan, Central China",
     "authors": "Y Lang, Z Jiang, X Wu",
     "venue": "Water 14 (7), 1065",
@@ -221,7 +230,7 @@
     "authors": "C Kusumastuti, Z Jiang, R Mehrotra, A Sharma",
     "venue": "Geophysical Research Letters, e2022GL100550",
     "year": 2022,
-    "citations": 19,
+    "citations": 20,
     "type": "article"
   },
   {
@@ -261,7 +270,7 @@
     "authors": "C Kusumastuti, Z Jiang, R Mehrotra, A Sharma",
     "venue": "Geophysical Research Letters 48 (13), e2021GL092953",
     "year": 2021,
-    "citations": 21,
+    "citations": 22,
     "type": "article"
   },
   {
@@ -269,7 +278,7 @@
     "authors": "Z Jiang, A Sharma, F Johnson",
     "venue": "Journal of Hydrology 603, 126816",
     "year": 2021,
-    "citations": 16,
+    "citations": 20,
     "type": "article",
     "doi": "10.1016/j.jhydrol.2021.126816"
   },
@@ -310,7 +319,7 @@
     "authors": "Z Jiang, A Sharma, F Johnson",
     "venue": "Water Resources Research 56 (3), e2019WR026962",
     "year": 2020,
-    "citations": 41,
+    "citations": 44,
     "type": "article",
     "doi": "10.1029/2019WR026962"
   },
@@ -319,7 +328,7 @@
     "authors": "Z Jiang, MM Rashid, F Johnson, A Sharma",
     "venue": "Environmental Modelling & Software 135, 104907",
     "year": 2020,
-    "citations": 40,
+    "citations": 41,
     "type": "article",
     "doi": "10.1016/j.envsoft.2020.104907"
   },
@@ -328,7 +337,7 @@
     "authors": "R Hohl, Z Jiang, MT Vu, S Vijayaraghavan, SY Liong",
     "venue": "Agricultural Finance Review 81 (1), 151-168",
     "year": 2020,
-    "citations": 25,
+    "citations": 26,
     "type": "article"
   },
   {
@@ -360,7 +369,7 @@
     "authors": "Z Jiang, SV Raghavan, J Hur, Y Sun, SY Liong, VQ Nguyen, ...",
     "venue": "Theoretical and Applied Climatology 137 (1-2), 545-555",
     "year": 2019,
-    "citations": 48,
+    "citations": 50,
     "type": "article"
   },
   {
@@ -377,7 +386,7 @@
     "authors": "SV Raghavan, Z Jiang, J Hur, J Liu, NN Son, SY Liong",
     "venue": "Towards a Resilient ASEAN, Volume 1, 37–52",
     "year": 2019,
-    "citations": 14,
+    "citations": 15,
     "type": "book chapter",
     "sourceUrl": "https://www.eria.org/uploads/media/Books/2019-Towards-a-Resilient-ASEAN-Vol1/07_Disaster-Climate-change-vol.1-Chapter-3.pdf"
   },
@@ -419,7 +428,7 @@
     "authors": "J Liu, G Lu, Y Wang, Z Yan, X Yang, J Ding, Z Jiang",
     "venue": "Chemosphere 99, 102-108",
     "year": 2014,
-    "citations": 95,
+    "citations": 96,
     "type": "article"
   }
 ]
