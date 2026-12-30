@@ -254,18 +254,19 @@ def merge_publications(existing: list[dict], fetched: list[dict]) -> list[dict]:
         and "< bound method" not in p["venue"]
     ]
     existing_keys = {_canonical_key(p["title"]) for p in existing}
+    # Secondary listings do not establish coverage or supply primary counts.
+    valid = [p for p in valid if _title_key(p["title"]) not in _TITLE_ALIASES]
     fetched_keys = {_canonical_key(p["title"]) for p in valid}
-    if not valid or (existing_keys and len(existing_keys & fetched_keys) < len(existing_keys) * 0.5):
+    matched = len(existing_keys & fetched_keys)
+    if not valid or matched < len(existing_keys) * 0.5:
         raise RuntimeError("Scholar response is incomplete or does not match the existing profile")
     if len(existing_keys) != len(existing):
         raise RuntimeError("Ambiguous curated titles; review colliding records before syncing")
+    print(f"Scholar matched {matched}/{len(existing_keys)} curated titles; "
+          f"retained {len(existing_keys) - matched} unmatched records.", file=sys.stderr)
     merged = {_canonical_key(p["title"]): dict(p) for p in existing}
     for row in valid:
         key = _canonical_key(row["title"])
-        # A known secondary listing can have zero citations. Never use it as
-        # the primary record, even if it arrives first or alone.
-        if _title_key(row["title"]) in _TITLE_ALIASES:
-            continue
         if key in merged:
             if isinstance(row.get("citations"), int):
                 merged[key]["citations"] = row["citations"]

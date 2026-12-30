@@ -112,7 +112,8 @@ class MergeTests(unittest.TestCase):
         alias = dict(paper, title="Flood modelling framework for Kuching City, Malaysia", citations=0)
         for rows in ([paper, alias], [alias, paper]):
             self.assertEqual(merge_publications([curated], rows), [dict(curated, citations=39)])
-        self.assertEqual(merge_publications([curated], [alias]), [curated])
+        with self.assertRaisesRegex(RuntimeError, "incomplete"):
+            merge_publications([curated], [alias])
 
     def test_reject_ambiguous_or_incomplete_input(self):
         paper = parse_rows(SAMPLE_ROW)[0]

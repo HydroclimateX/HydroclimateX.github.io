@@ -18,8 +18,10 @@ check report stay outside the artifact.
 ## Monthly record
 
 The standard-library sync script fetches the public profile 4iVouPYAAAAJ.
-CI starts with a temporary copy of the curated list. A complete, validated
-response updates citation counts and adds new records. Conflicting curated
+CI starts with a temporary copy of the curated list. At least half the curated
+titles must match valid primary rows. This checks profile overlap, not full
+coverage. The log gives the match count. Unmatched records retain their prior
+citation counts. The sync also adds new records. Conflicting curated
 keys stop the refresh. Known secondary listings cannot overwrite primary
 counts. The list can include manually verified works absent from Scholar.
 
