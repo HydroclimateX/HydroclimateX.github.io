@@ -1,15 +1,34 @@
 # Host Nginx front door
 
-The Alibaba Cloud host Nginx owns public ports 80 and 443. It continues to
-proxy the existing Nextcloud site through FRP on port 18082. The HydroclimateX
-Docker Nginx listens only on `127.0.0.1:18080` and `127.0.0.1:18443` and serves
-the other six application domains behind the host proxy.
+The Alibaba Cloud host Nginx owns public ports 80 and 443. The Docker
+proxy listens only on `127.0.0.1:18080` and `127.0.0.1:18443`. Six app
+domains share this proxy. The apex and www stay on GitHub Pages.
 
-Do not open ports 18080, 18443, or 18082 in the Alibaba Cloud security group.
-Do not edit `/etc/nginx/sites-available/default`, restart FRP, or change the
-Nextcloud tunnel during this rollout.
+## Current LAN-only setup
 
-## Deploy
+Nextcloud sync is local. Do not open ports 18080, 18443 or 18082 in the
+security group. Do not modify FRP or `/etc/nginx/sites-available/default`.
+The former default site referenced a missing Nextcloud certificate and
+prevented all application hosts from starting. Its activation symlink is
+backed up outside the enabled directory. Keep that site disabled.
+
+The separate default in `/etc/nginx/conf.d/hcx-reject-unknown.conf` matches
+[the repository template](host-nginx/hcx-reject-unknown.conf). It rejects
+unknown TLS names and HTTP hosts. Preserve the certificate and TLS options
+on this default. Without them the six local probes passed but Cloudflare
+returned 525 on this host. Do not install two default servers for a port.
+Check `nginx -t` before reloading. A rollback to the former default requires
+a valid cloud certificate, a functioning tunnel and removal of the conflicting
+default from the enabled configuration first.
+
+Use the LAN-only command below for changes to the proxy. No proxy rebuild
+is needed for a Pages change.
+
+```bash
+sudo FRONTDOOR_ALLOW_CLOUD_UNAVAILABLE=1 ./deploy-host-frontdoor.sh
+```
+
+## Legacy deployment with public Nextcloud
 
 From the server checkout:
 
@@ -45,6 +64,8 @@ graceful Nginx reload replaces the old workers, so a transient old certificate
 does not trigger an immediate rollback.
 
 ## Verify
+
+For LAN-only installations omit the frps and cloud checks.
 
 ```bash
 sudo ss -ltnp | grep -E ':(80|443|18080|18443|18082)\b'
@@ -96,7 +117,6 @@ server with a valid certificate while the tunnel is unavailable. Check shares,
 WebDAV and renewal dependencies before retiring the cloud virtual host, DNS
 record and dedicated FRP mapping. Keep the shared Nginx and any unrelated FRP
 mappings intact. Use the explicit recovery mode above for application deploys.
-
 
 A 200 response from LISFLOOD `/health` checks the web tier only. If
 `/api/lisflood/ready` reports 507, check free space on the cache mount.

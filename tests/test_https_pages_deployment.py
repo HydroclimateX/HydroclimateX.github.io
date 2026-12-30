@@ -1609,6 +1609,15 @@ class HostFrontDoorTests(unittest.TestCase):
                 self.assertEqual(result.stdout.count("507"), 1)
                 self.assertNotIn("cloud.hydroclimatex.com", result.stdout)
 
+    def test_lan_only_default_rejects_unknown_names_without_cloud_certificate(self):
+        guard = read("host-nginx/hcx-reject-unknown.conf")
+        self.assertNotIn("cloud.hydroclimatex.com", guard)
+        self.assertIn("ssl_reject_handshake on;", guard)
+        self.assertIn("return 444;", guard)
+        self.assertIn("include /etc/letsencrypt/options-ssl-nginx.conf;", guard)
+        self.assertIn("/wasp.hydroclimatex.com/fullchain.pem;", guard)
+        self.assertNotIn("proxy_pass", guard)
+
     def test_frontdoor_runbook_documents_safe_cutover(self) -> None:
         runbook = read("HOST_FRONTDOOR.md")
         environment = read(".env.example")
