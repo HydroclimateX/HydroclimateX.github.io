@@ -164,7 +164,7 @@ nav a:hover, .text-link:hover { color: var(--blue); }
 /* ---- Facts bar ---- */
 .facts {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(3, 1fr);
   border-block: 1px solid var(--line);
   background: #fff;
 }
@@ -179,7 +179,6 @@ nav a:hover, .text-link:hover { color: var(--blue); }
   font-size: .78rem;
 }
 .facts strong { display: block; margin-top: .25rem; font-size: .95rem; }
-.facts small { display: block; font-size: .72rem; color: var(--muted); margin-top: .2rem; }
 
 /* ---- Sections ---- */
 .section {
@@ -444,7 +443,7 @@ footer a { color: #fff; text-decoration: none; }
   .hero { padding-top: 4rem; }
   .hero-visual { justify-self: start; }
   .extreme-card { max-width: 380px; }
-  .facts, .research-grid, .recognition-grid { grid-template-columns: 1fr 1fr; }
+  .research-grid, .recognition-grid { grid-template-columns: 1fr 1fr; }
   .publication { grid-template-columns: 1fr; gap: .4rem; }
   .section { padding: 4rem 1.3rem; }
   .recruitment { border: 0; border-top: 1px solid #b9c8dd; padding: 2rem 0 0; }

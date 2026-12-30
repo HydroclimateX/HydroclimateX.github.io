@@ -82,8 +82,6 @@ jobs:
         run: |
           mkdir -p _site
           cp index.html main.js style.css _site/
-          built=$(TZ=Asia/Shanghai date '+%Y-%m-%d %H:%M')
-          sed "s|<!-- site-build -->|<span>Site built <time datetime='${built/ /T}+08:00'>$built UTC+8</time></span>|" index.html > _site/index.html
           if [ -f analytics.js ]; then
             cp analytics.js _site/
           fi

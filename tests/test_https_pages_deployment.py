@@ -275,9 +275,10 @@ class HttpsPagesDeploymentTests(unittest.TestCase):
 
         with tempfile.TemporaryDirectory() as temporary_directory:
             root = Path(temporary_directory)
-            for filename in ("index.html", "main.js", "style.css"):
+            for filename in ("main.js", "style.css"):
                 (root / filename).touch()
-            (root / "index.html").write_text("<!-- site-build -->")
+            homepage = read("index.html")
+            (root / "index.html").write_text(homepage, encoding="utf-8")
             for page in ("wasp-web", "wqm-web", "synthesis-web"):
                 (root / "showcase" / page).mkdir(parents=True)
                 (root / "showcase" / page / "index.html").touch()
@@ -295,7 +296,10 @@ class HttpsPagesDeploymentTests(unittest.TestCase):
 
             self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
             self.assertTrue((root / "_site" / "figs" / "Flood&Drought.jpeg").is_file())
-            self.assertIn("+08:00", (root / "_site/index.html").read_text())
+            staged = (root / "_site/index.html").read_text(encoding="utf-8")
+            self.assertEqual(staged, homepage)
+            for label in ("Site built", "Scholar snapshot", "Google Scholar", "facts-scholar-metrics"):
+                self.assertNotIn(label, staged)
 
     def test_nginx_terminates_tls_and_leaves_cors_to_fastapi(self) -> None:
         nginx = read("nginx.conf")
