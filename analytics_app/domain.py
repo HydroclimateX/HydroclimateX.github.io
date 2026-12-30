@@ -40,7 +40,7 @@ def resolve_period(
         days = int(key[:-1])
         return Period(key, f"Last {days} days", tomorrow - timedelta(days=days), tomorrow)
     if key == "12m":
-        year = current.year - (1 if current.month == 12 else 0)
+        year = current.year + (1 if current.month == 12 else 0)
         month = 1 if current.month == 12 else current.month + 1
         end_at = datetime(year, month, 1, tzinfo=HONG_KONG)
         return Period(key, "Last 12 months", datetime(end_at.year - 1, end_at.month, 1, tzinfo=HONG_KONG), end_at)

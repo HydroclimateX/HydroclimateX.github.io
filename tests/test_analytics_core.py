@@ -19,6 +19,16 @@ def test_last_30_days_uses_hong_kong_calendar_date() -> None:
     assert period.end.isoformat() == "2026-08-26T00:00:00+08:00"
 
 
+@pytest.mark.parametrize("month", range(1, 13))
+def test_last_12_months_includes_current_month_and_ends_next_month(month):
+    now = datetime(2026, month, 15, tzinfo=timezone.utc)
+    period = resolve_period("12m", now=now)
+    assert period.start <= now < period.end
+    assert period.start.month == period.end.month == month % 12 + 1
+    assert period.start.year + 1 == period.end.year
+    assert period.end.day == 1 and period.end.hour == 0
+
+
 def test_custom_period_rejects_reversed_dates() -> None:
     with pytest.raises(PeriodError, match="start date must not be after end date"):
         resolve_period("custom", start="2026-08-10", end="2026-08-01")

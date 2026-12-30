@@ -1,11 +1,23 @@
 from datetime import date, datetime, timezone
 
+import pytest
 from fastapi.testclient import TestClient
 
 from analytics_app.config import Settings
 from analytics_app.main import create_app
 from analytics_app.repository import MemoryRepository, MonthlyReport
 from analytics_app.security import hash_password
+
+
+@pytest.fixture
+def august_window(monkeypatch):
+    """Keep the rolling 30-day window aligned with the August sample events."""
+    class AugustClock(datetime):
+        @classmethod
+        def now(cls, tz=None):
+            return datetime(2026, 8, 26, 0, tzinfo=timezone.utc).astimezone(tz)
+
+    monkeypatch.setattr("analytics_app.domain.datetime", AugustClock)
 
 
 class FakeUmami:
@@ -161,7 +173,7 @@ def test_download_no_longer_requires_a_successful_run() -> None:
     assert response.json() == {"created": True}
 
 
-def test_summary_combines_umami_and_wasp_metrics() -> None:
+def test_summary_combines_umami_and_wasp_metrics(august_window) -> None:
     client, repository = make_client()
     repository.seed_event("session_start", "s1", "AU", "2026-08-25T00:00:00Z")
     repository.seed_event("run_success", "s1", "AU", "2026-08-25T01:00:00Z", run_id="267eb25f-e2e5-4654-bf41-2bdcfbdedddc")
@@ -200,7 +212,7 @@ def test_summary_marks_failed_wasp_source_unavailable_instead_of_zero() -> None:
     assert countries.json()["countries"] == []
 
 
-def test_country_api_supports_map_detail_and_csv_export() -> None:
+def test_country_api_supports_map_detail_and_csv_export(august_window) -> None:
     client, repository = make_client()
     repository.seed_event("session_start", "s1", "AU", "2026-08-25T00:00:00Z")
     repository.seed_event("run_success", "s1", "AU", "2026-08-25T01:00:00Z", run_id="267eb25f-e2e5-4654-bf41-2bdcfbdedddc")
@@ -291,7 +303,7 @@ def test_lisflood_run_cannot_be_recorded_with_two_different_outcomes() -> None:
     assert conflict.status_code == 409
 
 
-def test_wasp_and_lisflood_usage_stay_isolated() -> None:
+def test_wasp_and_lisflood_usage_stay_isolated(august_window) -> None:
     client, repository = make_client()
     repository.seed_event("session_start", "s1", "AU", "2026-08-25T00:00:00Z")
     repository.seed_event("run_success", "s1", "AU", "2026-08-25T01:00:00Z", run_id="wasp-run")
@@ -309,7 +321,7 @@ def test_wasp_and_lisflood_usage_stay_isolated() -> None:
     assert client.get("/api/v1/lisflood/countries/AU?period=30d").status_code == 404
 
 
-def test_summary_follows_the_selected_application() -> None:
+def test_summary_follows_the_selected_application(august_window) -> None:
     client, repository = make_client()
     repository.seed_event("run_success", "s2", "CN", "2026-08-25T02:00:00Z", run_id="lisflood-run", app="lisflood")
     login(client)
@@ -318,7 +330,7 @@ def test_summary_follows_the_selected_application() -> None:
     assert client.get("/api/v1/summary?period=30d&app=wasp").json()["kpis"]["successful_runs"] == 0
 
 
-def test_lisflood_export_names_the_application() -> None:
+def test_lisflood_export_names_the_application(august_window) -> None:
     client, repository = make_client()
     repository.seed_event("run_success", "s2", "CN", "2026-08-25T02:00:00Z", run_id="lisflood-run", app="lisflood")
     login(client)
