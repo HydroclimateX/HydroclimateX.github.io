@@ -18,6 +18,11 @@
     const open = header.classList.toggle('open');
     btn.setAttribute('aria-expanded', open);
   });
+  header.querySelector('nav').addEventListener('click', event => {
+    if (!event.target.closest('a')) return;
+    header.classList.remove('open');
+    btn.setAttribute('aria-expanded', 'false');
+  });
 })();
 
 // ================================================================
