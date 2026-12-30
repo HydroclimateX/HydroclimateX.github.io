@@ -6,10 +6,13 @@
 
   async function api(path, options = {}) {
     const response = await fetch(path, { credentials: 'same-origin', ...options });
-    if (response.status === 401) { showLogin(); throw new Error('Authentication required'); }
     if (!response.ok) {
       let message = `Request failed (${response.status})`;
       try { message = (await response.json()).detail || message; } catch (_) {}
+      if (response.status === 401) {
+        if (path !== '/auth/login') { showLogin(); throw new Error('Authentication required'); }
+        if (message === 'invalid credentials') message = 'Invalid email or password';
+      }
       throw new Error(message);
     }
     return response.status === 204 ? null : response.json();

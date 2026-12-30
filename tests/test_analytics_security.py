@@ -7,8 +7,10 @@ from analytics_app.security import (
     create_session_credentials,
     hash_password,
     hash_token,
+    validate_password_hash,
     verify_password,
 )
+from analytics_app.config import Settings
 from analytics_app.repository import AdminSession, MemoryRepository
 
 
@@ -24,6 +26,22 @@ def test_malformed_argon2_hash_is_an_invalid_login_not_a_server_error() -> None:
     malformed = "$argon2id$v=19$m=65536,t=3,p=4$short$salt"
 
     assert verify_password(malformed, "0123456789") is False
+
+
+def test_startup_rejects_an_argon2_hash_missing_its_parameter_segment() -> None:
+    encoded = hash_password("correct horse battery staple")
+    corrupted = encoded.replace("$v=19$m=65536,t=3,", "", 1)
+
+    with pytest.raises(ValueError, match="valid Argon2id"):
+        Settings(
+            admin_email="ze.jiang@hhu.edu.cn",
+            admin_password_hash=corrupted,
+            internal_token="i" * 32,
+            session_secret="s" * 32,
+            collected_since=datetime(2026, 8, 1, tzinfo=timezone.utc),
+        )
+
+    validate_password_hash(encoded)
 
 
 def test_administrator_password_accepts_ten_characters_and_rejects_nine() -> None:

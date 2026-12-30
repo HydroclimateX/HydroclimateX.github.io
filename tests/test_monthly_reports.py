@@ -3,6 +3,7 @@ from datetime import date, datetime, timezone
 from analytics_app.config import Settings
 from analytics_app.reports import ReportService, previous_complete_month, send_test_email
 from analytics_app.repository import MemoryRepository, MonthlyReport
+from tests.test_support import VALID_TEST_PASSWORD_HASH
 
 
 class FakeUmami:
@@ -48,7 +49,7 @@ class FakeSMTP:
 def settings() -> Settings:
     return Settings(
         admin_email="ze.jiang@hhu.edu.cn",
-        admin_password_hash="$argon2id$unused",
+        admin_password_hash=VALID_TEST_PASSWORD_HASH,
         internal_token="i" * 32,
         session_secret="s" * 32,
         collected_since=datetime(2026, 7, 1, tzinfo=timezone.utc),

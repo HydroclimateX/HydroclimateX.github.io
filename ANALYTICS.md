@@ -42,7 +42,7 @@ Because the LISFLOOD server-side events only began at the deployment that added 
 
 - Apply migrations: `docker compose run --rm analytics-api python -m analytics_app.cli migrate`
 - (Re)initialize Umami: `docker compose run --rm analytics-api python -m analytics_app.cli init-umami` — idempotent; prints `UMAMI_API_USERNAME`, `UMAMI_API_PASSWORD`, `UMAMI_WEBSITE_ID` for a host-side `.env` update and `chmod 600` if run outside the deployment script.
-- Reset the admin password: run `docker compose run --rm analytics-api python -m analytics_app.cli reset-password` and enter a password containing at least 10 characters (it revokes every session), replace `ANALYTICS_ADMIN_PASSWORD_HASH` in `.env` with the printed hash, then recreate `analytics-api`.
+- Reset the admin password safely from the repository root with `./scripts/set-analytics-password.sh`. The script reads the new password without echo, generates the complete Argon2id hash inside the existing container, atomically replaces only `ANALYTICS_ADMIN_PASSWORD_HASH` in mode-0600 `.env`, recreates `analytics-api`, verifies the hash and revokes existing administrator sessions. Do not hand-copy a printed hash into `.env`: terminal wrapping or shell expansion can remove the `v=19$m=65536,t=3` parameters. The API now rejects an invalid administrator hash at startup instead of serving a healthy endpoint whose login can never succeed.
 - Send a report manually: `docker compose run --rm analytics-api python -m analytics_app.cli send-report YYYY-MM` (add `--force` only for an intentional resend)
 - Test SMTP only: `docker compose run --rm analytics-api python -m analytics_app.cli test-email`
 - Back up now: `scripts/backup-analytics-db.sh`

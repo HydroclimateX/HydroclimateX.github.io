@@ -5,12 +5,13 @@ import httpx
 from analytics_app.config import Settings
 from analytics_app.domain import resolve_period
 from analytics_app.umami import UmamiClient
+from tests.test_support import VALID_TEST_PASSWORD_HASH
 
 
 def settings() -> Settings:
     return Settings(
         admin_email="ze.jiang@hhu.edu.cn",
-        admin_password_hash="$argon2id$unused",
+        admin_password_hash=VALID_TEST_PASSWORD_HASH,
         internal_token="i" * 32,
         session_secret="s" * 32,
         collected_since=datetime(2026, 8, 1, tzinfo=timezone.utc),
@@ -76,7 +77,7 @@ def test_summary_marks_source_unavailable_instead_of_returning_zero() -> None:
 
 def test_missing_read_credentials_are_deferred_and_do_not_call_umami(monkeypatch) -> None:
     required = {
-        "ANALYTICS_ADMIN_PASSWORD_HASH": "$argon2id$unused",
+        "ANALYTICS_ADMIN_PASSWORD_HASH": VALID_TEST_PASSWORD_HASH,
         "ANALYTICS_INTERNAL_TOKEN": "i" * 32,
         "ANALYTICS_SESSION_SECRET": "s" * 32,
         "ANALYTICS_DATABASE_URL": "postgresql://analytics:test@database/analytics",

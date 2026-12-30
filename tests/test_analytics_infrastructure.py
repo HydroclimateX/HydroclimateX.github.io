@@ -138,3 +138,15 @@ def test_dashboard_uses_server_rendered_map_without_plotly():
     assert "map.png" in app_script
     assert "matplotlib==3.9.1" in requirements
     assert "plotly" not in requirements and "kaleido" not in requirements
+
+
+def test_password_reset_helper_avoids_manual_hash_copy_and_verifies_result():
+    script = read("scripts/set-analytics-password.sh")
+    documentation = read("ANALYTICS.md")
+
+    assert "read -r -s" in script
+    assert "unset ANALYTICS_ADMIN_PASSWORD_HASH" in script
+    assert "set_env_secret.py" in script
+    assert "extract_parameters" in script
+    assert "revoke_all_sessions" in script
+    assert "./scripts/set-analytics-password.sh" in documentation

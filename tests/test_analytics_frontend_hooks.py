@@ -47,3 +47,10 @@ def test_wasp_frontend_starts_session_and_tracks_software_downloads() -> None:
     assert "logos/r.svg" in app and "logos/python.svg" in app and "logos/matlab.png" in app
     assert "keepalive: true" in app
     assert "lastResult.analytics_run_id" not in app
+
+
+def test_analytics_login_failure_shows_a_clear_message() -> None:
+    app = read("analytics_app/static/app.js")
+
+    assert "path !== '/auth/login'" in app
+    assert "if (message === 'invalid credentials') message = 'Invalid email or password'" in app

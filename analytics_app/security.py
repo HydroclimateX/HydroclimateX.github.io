@@ -5,7 +5,7 @@ import secrets
 from dataclasses import dataclass
 from datetime import datetime, timedelta
 
-from argon2 import PasswordHasher
+from argon2 import PasswordHasher, Type, extract_parameters
 from argon2.exceptions import InvalidHashError, VerificationError, VerifyMismatchError
 
 
@@ -26,6 +26,16 @@ def verify_password(encoded: str, candidate: str) -> bool:
         return _PASSWORD_HASHER.verify(encoded, candidate)
     except (UnicodeEncodeError, VerificationError, VerifyMismatchError, InvalidHashError):
         return False
+
+
+def validate_password_hash(encoded: str) -> None:
+    """Reject a malformed or non-Argon2id administrator hash at startup."""
+    try:
+        parameters = extract_parameters(encoded)
+    except InvalidHashError as exc:
+        raise ValueError("administrator password hash is not a valid Argon2 hash") from exc
+    if parameters.type is not Type.ID:
+        raise ValueError("administrator password hash must use Argon2id")
 
 
 def hash_token(raw_token: str) -> str:

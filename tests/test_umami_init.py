@@ -8,12 +8,13 @@ import pytest
 
 from analytics_app.config import Settings
 from analytics_app.umami_init import WEBSITE_DOMAIN, UmamiInitError, init_umami
+from tests.test_support import VALID_TEST_PASSWORD_HASH
 
 
 def make_settings(*, umami_username: str = "", umami_password: str = "", umami_website_id: str = "") -> Settings:
     return Settings(
         admin_email="ze.jiang@hhu.edu.cn",
-        admin_password_hash="$argon2id$unused",
+        admin_password_hash=VALID_TEST_PASSWORD_HASH,
         internal_token="i" * 32,
         session_secret="s" * 32,
         collected_since=datetime(2026, 8, 1, tzinfo=timezone.utc),
@@ -168,7 +169,7 @@ def test_admin_login_failure_raises_clear_error() -> None:
 
 def test_admin_credentials_default_to_admin_umami_and_are_overridable(monkeypatch) -> None:
     required = {
-        "ANALYTICS_ADMIN_PASSWORD_HASH": "$argon2id$unused",
+        "ANALYTICS_ADMIN_PASSWORD_HASH": VALID_TEST_PASSWORD_HASH,
         "ANALYTICS_INTERNAL_TOKEN": "i" * 32,
         "ANALYTICS_SESSION_SECRET": "s" * 32,
         "ANALYTICS_DATABASE_URL": "postgresql://analytics:test@database/analytics",

@@ -4,6 +4,8 @@ import os
 from dataclasses import dataclass
 from datetime import datetime, timezone
 
+from .security import validate_password_hash
+
 
 def _required(name: str) -> str:
     value = os.getenv(name, "").strip()
@@ -39,6 +41,10 @@ class Settings:
             raise ValueError("internal and session secrets must contain at least 32 characters")
         if self.collected_since.tzinfo is None:
             raise ValueError("collected_since must be timezone-aware")
+        try:
+            validate_password_hash(self.admin_password_hash)
+        except ValueError as exc:
+            raise ValueError("ANALYTICS_ADMIN_PASSWORD_HASH must be a valid Argon2id hash") from exc
 
     @classmethod
     def from_env(cls) -> "Settings":
