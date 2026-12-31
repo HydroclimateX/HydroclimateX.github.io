@@ -48,21 +48,13 @@ body {
   z-index: 3;
 }
 .brand {
-  font-weight: 700;
-  color: var(--ink);
-  text-decoration: none;
-  letter-spacing: .02em;
+  width: min(256px, 67vw);
+  min-width: 0;
 }
-.brand span {
-  display: inline-grid;
-  place-items: center;
-  width: 29px;
-  height: 29px;
-  margin-right: .5rem;
-  border-radius: 50%;
-  background: var(--ink);
-  color: #fff;
-  font: 500 11px 'DM Mono';
+.brand img {
+  display: block;
+  width: 100%;
+  height: auto;
 }
 nav { display: flex; gap: 1.35rem; }
 nav a, .text-link {
