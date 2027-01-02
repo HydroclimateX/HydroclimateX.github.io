@@ -135,6 +135,7 @@ const FALLBACK_PUBLICATIONS = [
 ].map(p => ({ ...p, tag: tagPublication(p) }));
 let PUBLICATIONS = FALLBACK_PUBLICATIONS;
 let publicationDataLoaded = false;
+let dynamicStatus = '';
 
 // Group papers into research directions using title/venue keywords.
 function tagPublication(p) {
@@ -191,7 +192,7 @@ function publicationLink({ doi, sourceUrl }) {
       </article>
     `).join('');
     if (updatedEl) {
-      updatedEl.textContent = `Showing ${pubs.length} of ${PUBLICATIONS.length} records${publicationDataLoaded ? '' : ' · verified fallback list'}`;
+      updatedEl.textContent = `Showing ${pubs.length} of ${PUBLICATIONS.length} records${publicationDataLoaded ? '' : ' · verified fallback list'}${dynamicStatus ? ' · ' + dynamicStatus : ''}`;
     }
   }
 
@@ -206,7 +207,31 @@ function publicationLink({ doi, sourceUrl }) {
     });
   });
 
-  // Load the curated publication snapshot; otherwise keep the verified subset.
+  // The read-only monthly Crossref API augments, never replaces, curated publications.
+  async function getDynamicPublications(local) {
+    const res = await fetch('https://hydroclimatex-publications-api.zejiangunsw.workers.dev/api/v1/publications', {
+      signal: window.AbortSignal?.timeout?.(5000), cache: 'no-cache'
+    });
+    if (!res.ok) throw new Error('Dynamic API unavailable');
+    const payload = await res.json();
+    if (payload.schema !== 1 || !Array.isArray(payload.publications) || !Number.isFinite(Date.parse(payload.lastSuccessfulRefresh))) throw new Error('Invalid dynamic snapshot');
+    const normalize = s => String(s ?? '').replace(/&amp;/gi, '&').normalize('NFKC').toLowerCase().replace(/[^\p{L}\p{N}]/gu, '');
+    const records = local.map(p => ({ ...p }));
+    for (const p of payload.publications) {
+      if (!p || typeof p.title !== 'string' || !p.title.trim() || !Number.isInteger(p.year)) continue;
+      const matches = records.filter(x => normalize(x.title) === normalize(p.title));
+      const sameDoi = typeof p.doi === 'string' && records.some(x => typeof x.doi === 'string' && x.doi.toLowerCase() === p.doi.toLowerCase());
+      if (!sameDoi && matches.length === 0) records.push(p);
+      else if (!sameDoi && matches.length === 1 && !matches[0].doi && typeof p.doi === 'string') matches[0].doi = p.doi;
+    }
+    const stamp = new Date(payload.lastSuccessfulRefresh);
+    dynamicStatus = 'Crossref API ' + stamp.toLocaleString('en-GB', {
+      timeZone: 'Asia/Shanghai', day: 'numeric', month: 'short', year: 'numeric'
+    }) + (payload.result === 'failure' ? ' (cached; latest check failed)' : ' (dynamic refresh)');
+    return records;
+  }
+
+  // Load the curated snapshot first; dynamic updates cannot replace or remove it.
   (async () => {
     try {
       const data = await loadSnapshot('scholar-publications');
@@ -221,6 +246,12 @@ function publicationLink({ doi, sourceUrl }) {
       publicationDataLoaded = true;
       const active = document.querySelector('.filters button.active');
       render(active ? active.dataset.filter : 'all');
+      try {
+        const augmented = await getDynamicPublications(data);
+        PUBLICATIONS = augmented.sort((a,b) => b.year-a.year).map(p => ({...p, tag:tagPublication(p)}));
+        const selected = document.querySelector('.filters button.active');
+        render(selected ? selected.dataset.filter : 'all');
+      } catch (_) { /* keep local curated publication snapshot and dates */ }
     } catch (_) { /* keep curated fallback list */ }
   })();
 })();
