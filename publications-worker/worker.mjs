@@ -24,13 +24,14 @@ export function merge(base, prior, works) {
   }
   let added = 0, enriched = 0;
   for (const w of works) {
-    if (!authorMatches(w) || !allowed.has(w.type) || !/^10\.\d{4,9}\/.+/i.test(w.DOI || '') || typeof titleOf(w) !== 'string') continue;
+    if (!authorMatches(w) || !/^10\.\d{4,9}\/.+/i.test(w.DOI || '') || typeof titleOf(w) !== 'string') continue;
     if (list.some(p => doi(p.doi) === doi(w.DOI))) continue;
     const titles = list.filter(p => normalize(p.title) === normalize(titleOf(w)));
     if (titles.length) {
       if (titles.length === 1 && !titles[0].doi) { titles[0].doi = w.DOI; enriched++; }
       continue;
     }
+    if (!allowed.has(w.type)) continue;
     const year = w.published?.['date-parts']?.[0]?.[0];
     if (!Number.isInteger(year) || year < 1900 || year > new Date().getUTCFullYear() + 1) continue;
     const authors = w.author.map(a => [a.given, a.family].filter(Boolean).join(' ')).filter(Boolean).join(', ');
