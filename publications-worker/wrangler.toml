@@ -1,0 +1,10 @@
+name = "hydroclimatex-publications-api"
+main = "worker.mjs"
+compatibility_date = "2026-12-30"
+workers_dev = true
+
+[triggers]
+crons = ["0 1 1 * *"]
+
+[[kv_namespaces]]
+binding = "PUBLICATIONS_CACHE"
